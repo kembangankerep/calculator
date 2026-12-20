@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculator</title>
-<link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%2393c5fd'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%2334d399'/%3E%3C/svg%3E">
+<link id="favicon" rel="icon" type="image/png" href="">
 <style>
   /* Base Light Mode */
   :root, [data-mode="light"] {
@@ -427,14 +427,6 @@
   const iconBg = document.getElementById('icon-bg');
   const favicon = document.getElementById('favicon');
 
-  const accentHex = {
-    blue: '%232563eb',
-    serika: '%23d97706',
-    botanical: '%23059669',
-    laser: '%23db2777',
-    nord: '%230891b2'
-  };
-
   const accentRawHex = {
     blue: '#2563eb',
     serika: '#e2b714',
@@ -442,6 +434,43 @@
     laser: '#ec4899',
     nord: '#06b6d4'
   };
+
+  // Gambar ikon PNG secara langsung lewat Canvas (anti gagal & langsung terbaca Edge Favorites)
+  function updateFaviconPNG(bgColor) {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const g = c.getContext('2d');
+
+    // Kotak utama sudut membulat
+    g.fillStyle = bgColor;
+    g.beginPath();
+    g.roundRect(0, 0, 64, 64, 16);
+    g.fill();
+
+    // Layar atas kalkulator
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.roundRect(14, 12, 36, 12, 3);
+    g.fill();
+
+    // Tombol-tombol kalkulator
+    const circles = [[20, 34, 1], [32, 34, 1], [44, 34, 0.7], [20, 46, 1], [32, 46, 1]];
+    circles.forEach(([x, y, alpha]) => {
+      g.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+      g.beginPath();
+      g.arc(x, y, 4, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    // Tombol sama dengan (=)
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.roundRect(40, 42, 8, 8, 2);
+    g.fill();
+
+    favicon.href = c.toDataURL('image/png');
+  }
 
   function applyThemeSettings() {
     const savedMode = localStorage.getItem('calc_mode') || 'light';
@@ -456,9 +485,9 @@
       dot.classList.toggle('active', dot.dataset.theme === savedAccent);
     });
 
-    iconBg.setAttribute('fill', accentRawHex[savedAccent]);
-    const hex = accentHex[savedAccent];
-    favicon.href = `data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='${hex}'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%23ffffff'/%3E%3C/svg%3E`;
+    const color = accentRawHex[savedAccent];
+    iconBg.setAttribute('fill', color);
+    updateFaviconPNG(color);
   }
 
   function toggleMode() {
@@ -632,7 +661,6 @@
     updateCaret();
   }
 
-  // Tangkap tombol Tab (isi 000) dan Escape (Clear All)
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.preventDefault();
