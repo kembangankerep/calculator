@@ -1,24 +1,108 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-mode="light" data-accent="blue">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculator</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%2393c5fd'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%2334d399'/%3E%3C/svg%3E">
+<link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%2393c5fd'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%2334d399'/%3E%3C/svg%3E">
 <style>
-  :root {
+  /* Base Light Mode */
+  :root, [data-mode="light"] {
     --bg: #ffffff;
     --topbar: #f8fafc;
     --line-active: #f1f5f9;
     --text: #1e293b;
     --comment: #94a3b8;
     --ghost: #cbd5e1;
-    --number: #0284c7;
     --operator: #64748b;
     --variable: #0f172a;
-    --result: #059669;
-    --caret: #2563eb;
     --border: #e2e8f0;
+    --btn-bg: #ffffff;
+    --btn-text: #475569;
+  }
+
+  /* Base Dark Mode */
+  [data-mode="dark"] {
+    --bg: #18181b;
+    --topbar: #121214;
+    --line-active: #27272a;
+    --text: #e4e4e7;
+    --comment: #71717a;
+    --ghost: #3f3f46;
+    --operator: #a1a1aa;
+    --variable: #f4f4f5;
+    --border: #27272a;
+    --btn-bg: #27272a;
+    --btn-text: #d4d4d8;
+  }
+
+  /* Monkeytype-inspired Accent Themes */
+  [data-accent="blue"] {
+    --accent: #2563eb;
+    --accent-glow: rgba(37, 99, 235, 0.35);
+    --number: #0284c7;
+    --result: #059669;
+  }
+  [data-mode="dark"][data-accent="blue"] {
+    --accent: #3b82f6;
+    --number: #38bdf8;
+    --result: #34d399;
+  }
+
+  /* Serika (Monkeytype Classic Yellow) */
+  [data-accent="serika"] {
+    --accent: #d97706;
+    --accent-glow: rgba(217, 119, 6, 0.35);
+    --number: #b45309;
+    --result: #d97706;
+  }
+  [data-mode="dark"][data-accent="serika"] {
+    --accent: #e2b714;
+    --accent-glow: rgba(226, 183, 20, 0.35);
+    --number: #facc15;
+    --result: #e2b714;
+  }
+
+  /* Botanical (Monkeytype Mint Green) */
+  [data-accent="botanical"] {
+    --accent: #059669;
+    --accent-glow: rgba(5, 150, 105, 0.35);
+    --number: #0d9488;
+    --result: #059669;
+  }
+  [data-mode="dark"][data-accent="botanical"] {
+    --accent: #4ade80;
+    --accent-glow: rgba(74, 222, 128, 0.35);
+    --number: #2dd4bf;
+    --result: #4ade80;
+  }
+
+  /* Laser (Monkeytype Neon Pink/Purple) */
+  [data-accent="laser"] {
+    --accent: #db2777;
+    --accent-glow: rgba(219, 39, 119, 0.35);
+    --number: #9333ea;
+    --result: #db2777;
+  }
+  [data-mode="dark"][data-accent="laser"] {
+    --accent: #f472b6;
+    --accent-glow: rgba(244, 114, 182, 0.35);
+    --number: #c084fc;
+    --result: #f472b6;
+  }
+
+  /* Nord (Monkeytype Arctic Cyan) */
+  [data-accent="nord"] {
+    --accent: #0891b2;
+    --accent-glow: rgba(8, 145, 178, 0.35);
+    --number: #0284c7;
+    --result: #0891b2;
+  }
+  [data-mode="dark"][data-accent="nord"] {
+    --accent: #88c0d0;
+    --accent-glow: rgba(136, 192, 208, 0.35);
+    --number: #81a1c1;
+    --result: #88c0d0;
   }
 
   * {
@@ -35,11 +119,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   header {
     background-color: var(--topbar);
-    height: 40px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -47,41 +132,87 @@
     border-bottom: 1px solid var(--border);
     font-size: 13px;
     user-select: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   .app-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-weight: 600;
     color: var(--text);
   }
 
   .hint-badge {
     font-size: 11px;
-    color: #64748b;
-    background: #e2e8f0;
+    color: var(--operator);
+    background: var(--line-active);
+    border: 1px solid var(--border);
     padding: 2px 8px;
     border-radius: 4px;
     font-weight: 400;
   }
 
-  .actions button {
-    background: #ffffff;
-    color: #475569;
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Pemilih Tema Warna ala Monkeytype */
+  .theme-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px 8px;
+    border-radius: 20px;
     border: 1px solid var(--border);
-    padding: 4px 12px;
+  }
+
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .dot:hover {
+    transform: scale(1.2);
+  }
+
+  .dot.active {
+    border-color: var(--text);
+    transform: scale(1.15);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .actions button {
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
     border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
     font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
     transition: all 0.15s ease;
   }
 
   .actions button:hover {
-    background: var(--caret);
+    background: var(--accent);
     color: #ffffff;
-    border-color: var(--caret);
+    border-color: var(--accent);
   }
 
   .editor-container {
@@ -96,7 +227,8 @@
     width: 50px;
     text-align: right;
     padding-right: 16px;
-    color: #cbd5e1;
+    color: var(--comment);
+    opacity: 0.6;
     font-size: 16px;
     line-height: 30px;
     user-select: none;
@@ -114,9 +246,9 @@
     right: 0;
     height: 30px;
     background-color: var(--line-active);
-    border-left: 3px solid var(--caret);
+    border-left: 3px solid var(--accent);
     pointer-events: none;
-    transition: top 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: top 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     z-index: 0;
   }
 
@@ -124,8 +256,8 @@
     position: absolute;
     width: 2px;
     height: 22px;
-    background-color: var(--caret);
-    box-shadow: 0 0 6px rgba(37, 99, 235, 0.4);
+    background-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
     pointer-events: none;
     transition: left 0.08s cubic-bezier(0.22, 1, 0.36, 1), top 0.1s cubic-bezier(0.22, 1, 0.36, 1);
     animation: blink 1s infinite;
@@ -171,7 +303,6 @@
   .tok-operator { color: var(--operator); }
   .tok-var { color: var(--variable); font-weight: 600; }
   
-  /* Teks Bayangan (Ghost Text) 000 */
   .tok-ghost {
     color: var(--ghost);
     font-weight: 400;
@@ -212,7 +343,7 @@
 
   footer {
     background-color: var(--topbar);
-    color: #64748b;
+    color: var(--operator);
     border-top: 1px solid var(--border);
     height: 28px;
     font-size: 12px;
@@ -221,6 +352,7 @@
     justify-content: space-between;
     padding: 0 20px;
     user-select: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   #grand-total {
@@ -233,21 +365,34 @@
 
 <header>
   <div class="app-title">
-    <svg width="16" height="16" viewBox="0 0 64 64">
-      <rect width="64" height="64" rx="14" fill="#2563eb"/>
+    <svg id="header-icon" width="18" height="18" viewBox="0 0 64 64">
+      <rect id="icon-bg" width="64" height="64" rx="14" fill="#2563eb"/>
       <rect x="14" y="12" width="36" height="12" rx="3" fill="#ffffff"/>
       <circle cx="20" cy="34" r="4" fill="#ffffff"/>
       <circle cx="32" cy="34" r="4" fill="#ffffff"/>
-      <circle cx="44" cy="34" r="4" fill="#93c5fd"/>
+      <circle cx="44" cy="34" r="4" fill="#ffffff" opacity="0.7"/>
       <circle cx="20" cy="46" r="4" fill="#ffffff"/>
       <circle cx="32" cy="46" r="4" fill="#ffffff"/>
-      <rect x="40" y="42" width="8" height="8" rx="2" fill="#34d399"/>
+      <rect x="40" y="42" width="8" height="8" rx="2" fill="#ffffff"/>
     </svg>
     <span>Calculator</span>
-    <span class="hint-badge">Tekan Tab untuk isi 000</span>
+    <span class="hint-badge">Tab = 000</span>
   </div>
-  <div class="actions">
-    <button onclick="clearAll()">Clear</button>
+
+  <div class="toolbar">
+    <!-- Pilihan Tema Warna ala Monkeytype -->
+    <div class="theme-dots" title="Pilih Warna Tema">
+      <div class="dot" data-theme="blue" style="background:#2563eb;" onclick="setAccent('blue')" title="Cobalt Blue"></div>
+      <div class="dot" data-theme="serika" style="background:#e2b714;" onclick="setAccent('serika')" title="Serika Yellow"></div>
+      <div class="dot" data-theme="botanical" style="background:#10b981;" onclick="setAccent('botanical')" title="Botanical Green"></div>
+      <div class="dot" data-theme="laser" style="background:#ec4899;" onclick="setAccent('laser')" title="Laser Pink"></div>
+      <div class="dot" data-theme="nord" style="background:#06b6d4;" onclick="setAccent('nord')" title="Nord Cyan"></div>
+    </div>
+
+    <div class="actions">
+      <button id="mode-btn" onclick="toggleMode()" title="Ganti Dark / Light Mode">🌙 Dark</button>
+      <button onclick="clearAll()">Clear</button>
+    </div>
   </div>
 </header>
 
@@ -270,6 +415,7 @@
 </footer>
 
 <script>
+  const htmlEl = document.documentElement;
   const editor = document.getElementById('editor');
   const highlightLayer = document.getElementById('highlight-layer');
   const resultsCol = document.getElementById('results');
@@ -278,9 +424,61 @@
   const activeLineBg = document.getElementById('active-line-bg');
   const statusPos = document.getElementById('status-pos');
   const grandTotalEl = document.getElementById('grand-total');
+  const modeBtn = document.getElementById('mode-btn');
+  const iconBg = document.getElementById('icon-bg');
+  const favicon = document.getElementById('favicon');
+
+  const accentHex = {
+    blue: '%232563eb',
+    serika: '%23d97706',
+    botanical: '%23059669',
+    laser: '%23db2777',
+    nord: '%230891b2'
+  };
+
+  const accentRawHex = {
+    blue: '#2563eb',
+    serika: '#e2b714',
+    botanical: '#10b981',
+    laser: '#ec4899',
+    nord: '#06b6d4'
+  };
+
+  // Pengaturan Mode (Light / Dark) & Accent Color
+  function applyThemeSettings() {
+    const savedMode = localStorage.getItem('calc_mode') || 'light';
+    const savedAccent = localStorage.getItem('calc_accent') || 'blue';
+
+    htmlEl.setAttribute('data-mode', savedMode);
+    htmlEl.setAttribute('data-accent', savedAccent);
+
+    modeBtn.textContent = savedMode === 'dark' ? '☀️ Light' : '🌙 Dark';
+
+    document.querySelectorAll('.dot').forEach(dot => {
+      dot.classList.toggle('active', dot.dataset.theme === savedAccent);
+    });
+
+    // Update warna ikon header & tab browser sesuai tema
+    iconBg.setAttribute('fill', accentRawHex[savedAccent]);
+    const hex = accentHex[savedAccent];
+    favicon.href = `data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='${hex}'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%23ffffff'/%3E%3C/svg%3E`;
+  }
+
+  function toggleMode() {
+    const current = htmlEl.getAttribute('data-mode');
+    const next = current === 'light' ? 'dark' : 'light';
+    localStorage.setItem('calc_mode', next);
+    applyThemeSettings();
+    editor.focus();
+  }
+
+  function setAccent(themeName) {
+    localStorage.setItem('calc_accent', themeName);
+    applyThemeSettings();
+    editor.focus();
+  }
 
   editor.value = localStorage.getItem('numbr_clean_v2') || '';
-
   let hasActiveSuggestion = false;
 
   const canvas = document.createElement('canvas');
@@ -290,7 +488,6 @@
     return ctx.measureText('M').width;
   }
 
-  // Cek apakah kursor berada tepat di belakang angka 1-3 digit (misal: 6, 12, 150)
   function checkSuggestionEligible() {
     if (editor.selectionStart !== editor.selectionEnd) return false;
     const pos = editor.selectionStart;
@@ -298,11 +495,9 @@
     const before = text.substring(0, pos);
     const after = text.substring(pos);
 
-    // Jangan tampilkan saran di dalam komentar //
     const currentLineBefore = before.split('\n').pop();
     if (currentLineBefore.includes('//')) return false;
 
-    // Harus tepat setelah angka 1-3 digit (bukan 0 di depan), dan setelah kursor bukan angka/huruf
     const matchBefore = /(?:^|[^0-9a-zA-Z_.])([1-9]\d{0,2})$/.test(currentLineBefore);
     const matchAfter = after.length === 0 || !/^[0-9a-zA-Z_.]/.test(after);
 
@@ -362,7 +557,6 @@
     hasActiveSuggestion = checkSuggestionEligible();
     const pos = editor.selectionStart;
 
-    // Sisipkan penanda sementara di posisi kursor untuk merender bayangan "000"
     const MARKER = '\uE000';
     const textWithMarker = hasActiveSuggestion 
       ? rawText.substring(0, pos) + MARKER + rawText.substring(pos)
@@ -382,7 +576,6 @@
     lines.forEach((line, index) => {
       lineNumsHTML += `<div>${index + 1}</div>`;
 
-      // Render highlight + ghost text "000" jika ada
       const mLine = markedLines[index] || '';
       if (mLine.includes(MARKER)) {
         const [partBefore, partAfter] = mLine.split(MARKER);
@@ -391,7 +584,6 @@
         highlightedHTML += (highlightLine(line) || ' ') + '\n';
       }
 
-      // Hitung nilai baris
       let expr = line.split('//')[0].trim();
       if (!expr) {
         resultsHTML += `<div class="result-item"></div>`;
@@ -443,7 +635,6 @@
     updateCaret();
   }
 
-  // Tangkap tombol Tab untuk menerima saran "000"
   editor.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') {
       e.preventDefault();
@@ -479,6 +670,7 @@
     updateCaret();
   });
 
+  applyThemeSettings();
   processEditor();
 </script>
 </body>
