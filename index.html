@@ -98,7 +98,6 @@
     min-height: 100%;
   }
 
-  /* Sorotan Baris Aktif ala VS Code */
   #active-line-bg {
     position: absolute;
     left: -50px;
@@ -111,7 +110,6 @@
     z-index: 0;
   }
 
-  /* Kursor Animasi Smooth ala VS Code */
   #smooth-caret {
     position: absolute;
     width: 2px;
@@ -158,13 +156,11 @@
     pointer-events: none;
   }
 
-  /* Warna Syntax Bersih */
   .tok-comment { color: var(--comment); font-style: italic; }
   .tok-number { color: var(--number); font-weight: 500; }
   .tok-operator { color: var(--operator); }
   .tok-var { color: var(--variable); font-weight: 600; }
 
-  /* Kolom Hasil di Sebelah Kanan */
   .results-column {
     width: 220px;
     border-left: 1px solid var(--border);
@@ -265,15 +261,8 @@
   const statusPos = document.getElementById('status-pos');
   const grandTotalEl = document.getElementById('grand-total');
 
-  editor.value = localStorage.getItem('numbr_clean_data') || 
-`// Contoh Penggunaan:
-paket_a = 15000 * 3
-paket_b = 25000 * 2
-ongkir = 12000
-paket_a + paket_b + ongkir
-
-// Ketik 'sum' untuk menjumlahkan baris di atasnya:
-sum`;
+  // Mulai dalam keadaan kosong bersih (atau muat catatan tersimpan)
+  editor.value = localStorage.getItem('numbr_clean_v2') || '';
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
@@ -319,7 +308,6 @@ sum`;
     if (line.trim().startsWith('//') || line.trim().startsWith('#')) {
       return `<span class="tok-comment">${escapeHTML(line)}</span>`;
     }
-    // Single-pass tokenizer agar tag HTML tidak rusak
     return line.replace(/(\/\/.*)|(\b[a-zA-Z_][a-zA-Z0-9_]*\b)|(\d+(?:\.\d+)?)|([+\-*/%=()])/g, (match, comment, variable, number, operator) => {
       if (comment) return `<span class="tok-comment">${escapeHTML(comment)}</span>`;
       if (variable) return `<span class="tok-var">${escapeHTML(variable)}</span>`;
@@ -331,7 +319,7 @@ sum`;
 
   function processEditor() {
     const rawText = editor.value;
-    localStorage.setItem('numbr_clean_data', rawText);
+    localStorage.setItem('numbr_clean_v2', rawText);
 
     const lines = rawText.split('\n');
     let highlightedHTML = '';
