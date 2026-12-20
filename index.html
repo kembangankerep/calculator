@@ -12,6 +12,7 @@
     --line-active: #f1f5f9;
     --text: #1e293b;
     --comment: #94a3b8;
+    --ghost: #cbd5e1;
     --number: #0284c7;
     --operator: #64748b;
     --variable: #0f172a;
@@ -54,6 +55,15 @@
     gap: 8px;
     font-weight: 600;
     color: var(--text);
+  }
+
+  .hint-badge {
+    font-size: 11px;
+    color: #64748b;
+    background: #e2e8f0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 400;
   }
 
   .actions button {
@@ -160,6 +170,13 @@
   .tok-number { color: var(--number); font-weight: 500; }
   .tok-operator { color: var(--operator); }
   .tok-var { color: var(--variable); font-weight: 600; }
+  
+  /* Teks Bayangan (Ghost Text) 000 */
+  .tok-ghost {
+    color: var(--ghost);
+    font-weight: 400;
+    letter-spacing: 0.5px;
+  }
 
   .results-column {
     width: 220px;
@@ -227,6 +244,7 @@
       <rect x="40" y="42" width="8" height="8" rx="2" fill="#34d399"/>
     </svg>
     <span>Calculator</span>
+    <span class="hint-badge">Tekan Tab untuk isi 000</span>
   </div>
   <div class="actions">
     <button onclick="clearAll()">Clear</button>
@@ -261,14 +279,34 @@
   const statusPos = document.getElementById('status-pos');
   const grandTotalEl = document.getElementById('grand-total');
 
-  // Mulai dalam keadaan kosong bersih (atau muat catatan tersimpan)
   editor.value = localStorage.getItem('numbr_clean_v2') || '';
+
+  let hasActiveSuggestion = false;
 
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   function getCharWidth() {
     ctx.font = getComputedStyle(editor).font;
     return ctx.measureText('M').width;
+  }
+
+  // Cek apakah kursor berada tepat di belakang angka 1-3 digit (misal: 6, 12, 150)
+  function checkSuggestionEligible() {
+    if (editor.selectionStart !== editor.selectionEnd) return false;
+    const pos = editor.selectionStart;
+    const text = editor.value;
+    const before = text.substring(0, pos);
+    const after = text.substring(pos);
+
+    // Jangan tampilkan saran di dalam komentar //
+    const currentLineBefore = before.split('\n').pop();
+    if (currentLineBefore.includes('//')) return false;
+
+    // Harus tepat setelah angka 1-3 digit (bukan 0 di depan), dan setelah kursor bukan angka/huruf
+    const matchBefore = /(?:^|[^0-9a-zA-Z_.])([1-9]\d{0,2})$/.test(currentLineBefore);
+    const matchAfter = after.length === 0 || !/^[0-9a-zA-Z_.]/.test(after);
+
+    return matchBefore && matchAfter;
   }
 
   function updateCaret() {
@@ -321,7 +359,18 @@
     const rawText = editor.value;
     localStorage.setItem('numbr_clean_v2', rawText);
 
+    hasActiveSuggestion = checkSuggestionEligible();
+    const pos = editor.selectionStart;
+
+    // Sisipkan penanda sementara di posisi kursor untuk merender bayangan "000"
+    const MARKER = '\uE000';
+    const textWithMarker = hasActiveSuggestion 
+      ? rawText.substring(0, pos) + MARKER + rawText.substring(pos)
+      : rawText;
+
     const lines = rawText.split('\n');
+    const markedLines = textWithMarker.split('\n');
+
     let highlightedHTML = '';
     let resultsHTML = '';
     let lineNumsHTML = '';
@@ -332,8 +381,17 @@
 
     lines.forEach((line, index) => {
       lineNumsHTML += `<div>${index + 1}</div>`;
-      highlightedHTML += (highlightLine(line) || ' ') + '\n';
 
+      // Render highlight + ghost text "000" jika ada
+      const mLine = markedLines[index] || '';
+      if (mLine.includes(MARKER)) {
+        const [partBefore, partAfter] = mLine.split(MARKER);
+        highlightedHTML += highlightLine(partBefore) + `<span class="tok-ghost">000</span>` + highlightLine(partAfter) + '\n';
+      } else {
+        highlightedHTML += (highlightLine(line) || ' ') + '\n';
+      }
+
+      // Hitung nilai baris
       let expr = line.split('//')[0].trim();
       if (!expr) {
         resultsHTML += `<div class="result-item"></div>`;
@@ -385,6 +443,20 @@
     updateCaret();
   }
 
+  // Tangkap tombol Tab untuk menerima saran "000"
+  editor.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      if (hasActiveSuggestion) {
+        const pos = editor.selectionStart;
+        const val = editor.value;
+        editor.value = val.substring(0, pos) + '000' + val.substring(pos);
+        editor.selectionStart = editor.selectionEnd = pos + 3;
+        processEditor();
+      }
+    }
+  });
+
   function copyText(val) {
     navigator.clipboard.writeText(val);
   }
@@ -396,8 +468,12 @@
   }
 
   editor.addEventListener('input', processEditor);
-  editor.addEventListener('click', updateCaret);
-  editor.addEventListener('keyup', updateCaret);
+  editor.addEventListener('click', processEditor);
+  editor.addEventListener('keyup', (e) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+      processEditor();
+    }
+  });
   editor.addEventListener('scroll', () => {
     highlightLayer.scrollLeft = editor.scrollLeft;
     updateCaret();
