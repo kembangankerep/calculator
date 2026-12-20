@@ -3,20 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Numbr VS Code Edition</title>
+<title>Calculator</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%2393c5fd'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%2334d399'/%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #1e1e1e;
-    --sidebar: #252526;
-    --line-active: #2a2d2e;
-    --text: #d4d4d4;
-    --comment: #6a9955;
-    --number: #b5cea8;
-    --operator: #569cd6;
-    --variable: #9cdcfe;
-    --result: #4ec9b0;
-    --caret: #528bff;
-    --border: #333333;
+    --bg: #ffffff;
+    --topbar: #f8fafc;
+    --line-active: #f1f5f9;
+    --text: #1e293b;
+    --comment: #94a3b8;
+    --number: #0284c7;
+    --operator: #64748b;
+    --variable: #0f172a;
+    --result: #059669;
+    --caret: #2563eb;
+    --border: #e2e8f0;
   }
 
   * {
@@ -28,94 +29,83 @@
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, 'Courier New', monospace;
     height: 100vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
-  /* Header ala VS Code Tab */
   header {
-    background-color: var(--sidebar);
-    height: 38px;
+    background-color: var(--topbar);
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 16px;
+    padding: 0 20px;
     border-bottom: 1px solid var(--border);
     font-size: 13px;
     user-select: none;
   }
 
-  .tab-active {
-    background-color: var(--bg);
-    padding: 9px 16px;
-    border-top: 2px solid var(--caret);
-    color: #fff;
+  .app-title {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-left: -16px;
-  }
-
-  .tab-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: var(--result);
+    font-weight: 600;
+    color: var(--text);
   }
 
   .actions button {
-    background: #333;
-    color: #ccc;
-    border: none;
-    padding: 4px 10px;
-    border-radius: 4px;
+    background: #ffffff;
+    color: #475569;
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
     font-size: 12px;
-    transition: 0.2s;
+    transition: all 0.15s ease;
   }
 
   .actions button:hover {
     background: var(--caret);
-    color: #fff;
+    color: #ffffff;
+    border-color: var(--caret);
   }
 
-  /* Area Utama Editor */
   .editor-container {
     flex: 1;
     display: flex;
     position: relative;
     overflow-y: auto;
-    padding: 16px 0;
+    padding: 20px 0;
   }
 
-  /* Nomor Baris */
   .line-numbers {
     width: 50px;
     text-align: right;
     padding-right: 16px;
-    color: #858585;
+    color: #cbd5e1;
     font-size: 16px;
-    line-height: 28px;
+    line-height: 30px;
     user-select: none;
   }
 
-  /* Area Ketik & Syntax Highlighting */
   .input-wrapper {
     position: relative;
     flex: 1;
     min-height: 100%;
   }
 
+  /* Sorotan Baris Aktif ala VS Code */
   #active-line-bg {
     position: absolute;
     left: -50px;
     right: 0;
-    height: 28px;
+    height: 30px;
     background-color: var(--line-active);
+    border-left: 3px solid var(--caret);
     pointer-events: none;
     transition: top 0.12s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 0;
@@ -127,7 +117,7 @@
     width: 2px;
     height: 22px;
     background-color: var(--caret);
-    box-shadow: 0 0 8px var(--caret);
+    box-shadow: 0 0 6px rgba(37, 99, 235, 0.4);
     pointer-events: none;
     transition: left 0.08s cubic-bezier(0.22, 1, 0.36, 1), top 0.1s cubic-bezier(0.22, 1, 0.36, 1);
     animation: blink 1s infinite;
@@ -147,7 +137,7 @@
     height: 100%;
     font-family: inherit;
     font-size: 16px;
-    line-height: 28px;
+    line-height: 30px;
     border: none;
     outline: none;
     background: transparent;
@@ -159,7 +149,7 @@
 
   textarea {
     color: transparent;
-    caret-color: transparent; /* Sembunyikan kursor asli, ganti pakai animasi */
+    caret-color: transparent;
     z-index: 2;
   }
 
@@ -168,31 +158,31 @@
     pointer-events: none;
   }
 
-  /* Warna Syntax */
+  /* Warna Syntax Bersih */
   .tok-comment { color: var(--comment); font-style: italic; }
-  .tok-number { color: var(--number); }
-  .tok-operator { color: var(--operator); font-weight: bold; }
-  .tok-var { color: var(--variable); }
+  .tok-number { color: var(--number); font-weight: 500; }
+  .tok-operator { color: var(--operator); }
+  .tok-var { color: var(--variable); font-weight: 600; }
 
-  /* Panel Hasil di Sebelah Kanan */
+  /* Kolom Hasil di Sebelah Kanan */
   .results-column {
     width: 220px;
     border-left: 1px solid var(--border);
-    padding: 0 20px;
+    padding: 0 24px;
     font-size: 16px;
-    line-height: 28px;
+    line-height: 30px;
     text-align: right;
     user-select: none;
     z-index: 2;
   }
 
   .result-item {
-    height: 28px;
+    height: 30px;
     color: var(--result);
     font-weight: 600;
     cursor: pointer;
     opacity: 0;
-    transform: translateX(8px);
+    transform: translateX(6px);
     animation: fadeInResult 0.18s forwards ease-out;
   }
 
@@ -207,26 +197,40 @@
     }
   }
 
-  /* Status Bar Bawah ala VS Code */
   footer {
-    background-color: #007acc;
-    color: #fff;
-    height: 24px;
+    background-color: var(--topbar);
+    color: #64748b;
+    border-top: 1px solid var(--border);
+    height: 28px;
     font-size: 12px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 14px;
+    padding: 0 20px;
     user-select: none;
+  }
+
+  #grand-total {
+    color: var(--result);
+    font-weight: 700;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="tab-active">
-    <span class="tab-dot"></span>
-    <span>calculator.numbr</span>
+  <div class="app-title">
+    <svg width="16" height="16" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#2563eb"/>
+      <rect x="14" y="12" width="36" height="12" rx="3" fill="#ffffff"/>
+      <circle cx="20" cy="34" r="4" fill="#ffffff"/>
+      <circle cx="32" cy="34" r="4" fill="#ffffff"/>
+      <circle cx="44" cy="34" r="4" fill="#93c5fd"/>
+      <circle cx="20" cy="46" r="4" fill="#ffffff"/>
+      <circle cx="32" cy="46" r="4" fill="#ffffff"/>
+      <rect x="40" y="42" width="8" height="8" rx="2" fill="#34d399"/>
+    </svg>
+    <span>Calculator</span>
   </div>
   <div class="actions">
     <button onclick="clearAll()">Clear</button>
@@ -240,7 +244,7 @@
     <div id="active-line-bg"></div>
     <div id="smooth-caret"></div>
     <div id="highlight-layer"></div>
-    <textarea id="editor" spellcheck="false" autofocus placeholder="// Ketik perhitungan di sini...&#10;gaji = 5000000&#10;bonus = 750000&#10;gaji + bonus - 200000&#10;sum"></textarea>
+    <textarea id="editor" spellcheck="false" autofocus></textarea>
   </div>
 
   <div class="results-column" id="results"></div>
@@ -261,8 +265,7 @@
   const statusPos = document.getElementById('status-pos');
   const grandTotalEl = document.getElementById('grand-total');
 
-  // Muat catatan tersimpan
-  editor.value = localStorage.getItem('numbr_vscode_data') || 
+  editor.value = localStorage.getItem('numbr_clean_data') || 
 `// Contoh Penggunaan:
 paket_a = 15000 * 3
 paket_b = 25000 * 2
@@ -272,7 +275,6 @@ paket_a + paket_b + ongkir
 // Ketik 'sum' untuk menjumlahkan baris di atasnya:
 sum`;
 
-  // Fungsi mengukur lebar karakter monospace secara akurat
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   function getCharWidth() {
@@ -280,7 +282,6 @@ sum`;
     return ctx.measureText('M').width;
   }
 
-  // Update posisi animasi kursor & garis aktif
   function updateCaret() {
     const pos = editor.selectionStart;
     const textBefore = editor.value.substring(0, pos);
@@ -288,17 +289,16 @@ sum`;
     const currentLine = lines.length - 1;
     const currentCol = lines[currentLine].length;
 
-    const lineHeight = 28;
+    const lineHeight = 30;
     const charWidth = getCharWidth();
 
     const topPos = currentLine * lineHeight;
     const leftPos = (currentCol * charWidth) - editor.scrollLeft;
 
     activeLineBg.style.top = topPos + 'px';
-    caret.style.top = (topPos + 3) + 'px';
+    caret.style.top = (topPos + 4) + 'px';
     caret.style.left = Math.max(0, leftPos) + 'px';
 
-    // Reset animasi kedip saat mengetik
     caret.style.animation = 'none';
     caret.offsetHeight; 
     caret.style.animation = 'blink 1s infinite';
@@ -306,16 +306,32 @@ sum`;
     statusPos.textContent = `Ln ${currentLine + 1}, Col ${currentCol + 1}`;
   }
 
-  // Format angka ribuan Indonesia/Umum
   function formatNumber(num) {
     if (isNaN(num) || !isFinite(num)) return '';
     return Number(num.toFixed(4)).toLocaleString('id-ID');
   }
 
-  // Syntax Highlighting & Kalkulasi Per Baris
+  function escapeHTML(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function highlightLine(line) {
+    if (line.trim().startsWith('//') || line.trim().startsWith('#')) {
+      return `<span class="tok-comment">${escapeHTML(line)}</span>`;
+    }
+    // Single-pass tokenizer agar tag HTML tidak rusak
+    return line.replace(/(\/\/.*)|(\b[a-zA-Z_][a-zA-Z0-9_]*\b)|(\d+(?:\.\d+)?)|([+\-*/%=()])/g, (match, comment, variable, number, operator) => {
+      if (comment) return `<span class="tok-comment">${escapeHTML(comment)}</span>`;
+      if (variable) return `<span class="tok-var">${escapeHTML(variable)}</span>`;
+      if (number) return `<span class="tok-number">${escapeHTML(number)}</span>`;
+      if (operator) return `<span class="tok-operator">${escapeHTML(operator)}</span>`;
+      return escapeHTML(match);
+    });
+  }
+
   function processEditor() {
     const rawText = editor.value;
-    localStorage.setItem('numbr_vscode_data', rawText);
+    localStorage.setItem('numbr_clean_data', rawText);
 
     const lines = rawText.split('\n');
     let highlightedHTML = '';
@@ -328,27 +344,8 @@ sum`;
 
     lines.forEach((line, index) => {
       lineNumsHTML += `<div>${index + 1}</div>`;
+      highlightedHTML += (highlightLine(line) || ' ') + '\n';
 
-      // 1. Pewarnaan Syntax (Syntax Highlighting)
-      let escaped = line
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-
-      if (escaped.trim().startsWith('//') || escaped.trim().startsWith('#')) {
-        highlightedHTML += `<span class="tok-comment">${escaped}</span>\n`;
-        resultsHTML += `<div class="result-item"></div>`;
-        return;
-      }
-
-      let coloredLine = escaped
-        .replace(/(\b[a-zA-Z_][a-zA-Z0-9_]*\b)/g, '<span class="tok-var">$1</span>')
-        .replace(/(\d+(\.\d+)?)/g, '<span class="tok-number">$1</span>')
-        .replace(/([\+\-\*\/\%\=\(\)])/g, '<span class="tok-operator">$1</span>');
-
-      highlightedHTML += (coloredLine || ' ') + '\n';
-
-      // 2. Logika Perhitungan
       let expr = line.split('//')[0].trim();
       if (!expr) {
         resultsHTML += `<div class="result-item"></div>`;
@@ -369,12 +366,10 @@ sum`;
           expr = parts.slice(1).join('=').trim();
         }
 
-        // Ganti nama variabel dengan nilainya
         let evalExpr = expr.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, (match) => {
           return variables.hasOwnProperty(match) ? variables[match] : match;
         });
 
-        // Ganti simbol x jadi * dan % jadi /100
         evalExpr = evalExpr.replace(/(\d+)%/g, '($1/100)');
 
         if (/^[0-9+\-*/().\s]+$/.test(evalExpr)) {
@@ -420,7 +415,6 @@ sum`;
     updateCaret();
   });
 
-  // Jalankan saat pertama dibuka
   processEditor();
 </script>
 </body>
