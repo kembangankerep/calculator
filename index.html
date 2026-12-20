@@ -1,387 +1,427 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Numbr Offline</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numbr VS Code Edition</title>
+<style>
+  :root {
+    --bg: #1e1e1e;
+    --sidebar: #252526;
+    --line-active: #2a2d2e;
+    --text: #d4d4d4;
+    --comment: #6a9955;
+    --number: #b5cea8;
+    --operator: #569cd6;
+    --variable: #9cdcfe;
+    --result: #4ec9b0;
+    --caret: #528bff;
+    --border: #333333;
+  }
 
-    body {
-      margin: 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      background: #ffffff;
-      color: #1f2937;
-      height: 100vh;
-      overflow: hidden;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-    .workspace {
-      width: 100%;
-      height: 100%;
-      display: grid;
-      grid-template-columns: 1fr 220px;
-    }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', Consolas, monospace;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
 
-    .editor-wrap {
-      position: relative;
-      height: 100%;
-      overflow: hidden;
-      border-right: 1px solid #e5e7eb;
-      background: #ffffff;
-    }
+  /* Header ala VS Code Tab */
+  header {
+    background-color: var(--sidebar);
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    user-select: none;
+  }
 
-    #ghostOverlay {
-      position: absolute;
-      inset: 0;
-      padding: 24px 28px;
-      font-family: inherit;
-      font-size: 18px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: transparent;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
+  .tab-active {
+    background-color: var(--bg);
+    padding: 9px 16px;
+    border-top: 2px solid var(--caret);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: -16px;
+  }
 
-    .ghost-hint {
-      color: #9ca3af;
-      background: #f3f4f6;
-      border-radius: 3px;
-      padding: 0 2px;
-    }
+  .tab-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--result);
+  }
 
-    #editor {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      border: none;
-      outline: none;
-      resize: none;
-      padding: 24px 28px;
-      font-family: inherit;
-      font-size: 18px;
-      line-height: 1.7;
-      color: #1d4ed8;
-      background: transparent;
-      overflow-y: auto;
-    }
+  .actions button {
+    background: #333;
+    color: #ccc;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    transition: 0.2s;
+  }
 
-    #results {
-      padding: 24px 24px;
-      font-size: 18px;
-      line-height: 1.7;
-      text-align: right;
-      color: #374151;
-      overflow-y: auto;
-      user-select: all;
-      white-space: pre;
-    }
+  .actions button:hover {
+    background: var(--caret);
+    color: #fff;
+  }
 
-    .line-result {
-      min-height: 1.7em;
-    }
+  /* Area Utama Editor */
+  .editor-container {
+    flex: 1;
+    display: flex;
+    position: relative;
+    overflow-y: auto;
+    padding: 16px 0;
+  }
 
-    .line-error {
-      color: #dc2626;
-      font-size: 13px;
+  /* Nomor Baris */
+  .line-numbers {
+    width: 50px;
+    text-align: right;
+    padding-right: 16px;
+    color: #858585;
+    font-size: 16px;
+    line-height: 28px;
+    user-select: none;
+  }
+
+  /* Area Ketik & Syntax Highlighting */
+  .input-wrapper {
+    position: relative;
+    flex: 1;
+    min-height: 100%;
+  }
+
+  #active-line-bg {
+    position: absolute;
+    left: -50px;
+    right: 0;
+    height: 28px;
+    background-color: var(--line-active);
+    pointer-events: none;
+    transition: top 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 0;
+  }
+
+  /* Kursor Animasi Smooth ala VS Code */
+  #smooth-caret {
+    position: absolute;
+    width: 2px;
+    height: 22px;
+    background-color: var(--caret);
+    box-shadow: 0 0 8px var(--caret);
+    pointer-events: none;
+    transition: left 0.08s cubic-bezier(0.22, 1, 0.36, 1), top 0.1s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: blink 1s infinite;
+    z-index: 3;
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  textarea, #highlight-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 28px;
+    border: none;
+    outline: none;
+    background: transparent;
+    resize: none;
+    white-space: pre;
+    overflow-x: auto;
+    padding-right: 20px;
+  }
+
+  textarea {
+    color: transparent;
+    caret-color: transparent; /* Sembunyikan kursor asli, ganti pakai animasi */
+    z-index: 2;
+  }
+
+  #highlight-layer {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Warna Syntax */
+  .tok-comment { color: var(--comment); font-style: italic; }
+  .tok-number { color: var(--number); }
+  .tok-operator { color: var(--operator); font-weight: bold; }
+  .tok-var { color: var(--variable); }
+
+  /* Panel Hasil di Sebelah Kanan */
+  .results-column {
+    width: 220px;
+    border-left: 1px solid var(--border);
+    padding: 0 20px;
+    font-size: 16px;
+    line-height: 28px;
+    text-align: right;
+    user-select: none;
+    z-index: 2;
+  }
+
+  .result-item {
+    height: 28px;
+    color: var(--result);
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateX(8px);
+    animation: fadeInResult 0.18s forwards ease-out;
+  }
+
+  .result-item:hover {
+    text-decoration: underline;
+  }
+
+  @keyframes fadeInResult {
+    to {
+      opacity: 1;
+      transform: translateX(0);
     }
-  </style>
+  }
+
+  /* Status Bar Bawah ala VS Code */
+  footer {
+    background-color: #007acc;
+    color: #fff;
+    height: 24px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    user-select: none;
+  }
+</style>
 </head>
 <body>
-  <div class="workspace">
-    <div class="editor-wrap">
-      <div id="ghostOverlay" aria-hidden="true"></div>
-      <textarea id="editor" autofocus></textarea>
-    </div>
-    <div id="results" aria-live="polite"></div>
+
+<header>
+  <div class="tab-active">
+    <span class="tab-dot"></span>
+    <span>calculator.numbr</span>
+  </div>
+  <div class="actions">
+    <button onclick="clearAll()">Clear</button>
+  </div>
+</header>
+
+<div class="editor-container" id="editor-scroll">
+  <div class="line-numbers" id="line-numbers">1</div>
+  
+  <div class="input-wrapper">
+    <div id="active-line-bg"></div>
+    <div id="smooth-caret"></div>
+    <div id="highlight-layer"></div>
+    <textarea id="editor" spellcheck="false" autofocus placeholder="// Ketik perhitungan di sini...&#10;gaji = 5000000&#10;bonus = 750000&#10;gaji + bonus - 200000&#10;sum"></textarea>
   </div>
 
-  <script>
-    const editor = document.getElementById("editor");
-    const ghostOverlay = document.getElementById("ghostOverlay");
-    const resultsEl = document.getElementById("results");
+  <div class="results-column" id="results"></div>
+</div>
 
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+<footer>
+  <div id="status-pos">Ln 1, Col 1</div>
+  <div>Total Semua: <span id="grand-total">0</span></div>
+</footer>
 
-    function getSuggestionState() {
-      const val = editor.value;
-      const start = editor.selectionStart ?? val.length;
-      const end = editor.selectionEnd ?? val.length;
+<script>
+  const editor = document.getElementById('editor');
+  const highlightLayer = document.getElementById('highlight-layer');
+  const resultsCol = document.getElementById('results');
+  const lineNumbers = document.getElementById('line-numbers');
+  const caret = document.getElementById('smooth-caret');
+  const activeLineBg = document.getElementById('active-line-bg');
+  const statusPos = document.getElementById('status-pos');
+  const grandTotalEl = document.getElementById('grand-total');
 
-      if (start !== end || start === 0) return null;
+  // Muat catatan tersimpan
+  editor.value = localStorage.getItem('numbr_vscode_data') || 
+`// Contoh Penggunaan:
+paket_a = 15000 * 3
+paket_b = 25000 * 2
+ongkir = 12000
+paket_a + paket_b + ongkir
 
-      const before = val.slice(0, start);
-      const after = val.slice(start);
+// Ketik 'sum' untuk menjumlahkan baris di atasnya:
+sum`;
 
-      if (/^[0-9.]/.test(after)) return null;
+  // Fungsi mengukur lebar karakter monospace secara akurat
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  function getCharWidth() {
+    ctx.font = getComputedStyle(editor).font;
+    return ctx.measureText('M').width;
+  }
 
-      const match = before.match(/(?:^|[\s+\-*/(%])(6)$/);
-      if (!match) return null;
+  // Update posisi animasi kursor & garis aktif
+  function updateCaret() {
+    const pos = editor.selectionStart;
+    const textBefore = editor.value.substring(0, pos);
+    const lines = textBefore.split('\n');
+    const currentLine = lines.length - 1;
+    const currentCol = lines[currentLine].length;
 
-      return {
-        pos: start,
-        before,
-        after,
-        suffix: "000"
-      };
-    }
+    const lineHeight = 28;
+    const charWidth = getCharWidth();
 
-    function updateGhostOverlay() {
-      const val = editor.value;
-      const suggestion = getSuggestionState();
+    const topPos = currentLine * lineHeight;
+    const leftPos = (currentCol * charWidth) - editor.scrollLeft;
 
-      if (!suggestion) {
-        ghostOverlay.innerHTML = escapeHtml(val);
+    activeLineBg.style.top = topPos + 'px';
+    caret.style.top = (topPos + 3) + 'px';
+    caret.style.left = Math.max(0, leftPos) + 'px';
+
+    // Reset animasi kedip saat mengetik
+    caret.style.animation = 'none';
+    caret.offsetHeight; 
+    caret.style.animation = 'blink 1s infinite';
+
+    statusPos.textContent = `Ln ${currentLine + 1}, Col ${currentCol + 1}`;
+  }
+
+  // Format angka ribuan Indonesia/Umum
+  function formatNumber(num) {
+    if (isNaN(num) || !isFinite(num)) return '';
+    return Number(num.toFixed(4)).toLocaleString('id-ID');
+  }
+
+  // Syntax Highlighting & Kalkulasi Per Baris
+  function processEditor() {
+    const rawText = editor.value;
+    localStorage.setItem('numbr_vscode_data', rawText);
+
+    const lines = rawText.split('\n');
+    let highlightedHTML = '';
+    let resultsHTML = '';
+    let lineNumsHTML = '';
+
+    const variables = {};
+    let runningSum = 0;
+    let grandTotal = 0;
+
+    lines.forEach((line, index) => {
+      lineNumsHTML += `<div>${index + 1}</div>`;
+
+      // 1. Pewarnaan Syntax (Syntax Highlighting)
+      let escaped = line
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      if (escaped.trim().startsWith('//') || escaped.trim().startsWith('#')) {
+        highlightedHTML += `<span class="tok-comment">${escaped}</span>\n`;
+        resultsHTML += `<div class="result-item"></div>`;
         return;
       }
 
-      const { pos, after, suffix } = suggestion;
-      ghostOverlay.innerHTML =
-        escapeHtml(val.slice(0, pos)) +
-        `<span class="ghost-hint">${suffix}</span>` +
-        escapeHtml(after);
-    }
+      let coloredLine = escaped
+        .replace(/(\b[a-zA-Z_][a-zA-Z0-9_]*\b)/g, '<span class="tok-var">$1</span>')
+        .replace(/(\d+(\.\d+)?)/g, '<span class="tok-number">$1</span>')
+        .replace(/([\+\-\*\/\%\=\(\)])/g, '<span class="tok-operator">$1</span>');
 
-    function acceptSuggestion() {
-      const suggestion = getSuggestionState();
-      if (!suggestion) return false;
+      highlightedHTML += (coloredLine || ' ') + '\n';
 
-      const { pos, before, after, suffix } = suggestion;
-      editor.value = before + suffix + after;
-      const newPos = pos + suffix.length;
-      editor.focus();
-      editor.setSelectionRange(newPos, newPos);
-      recalculate();
-      return true;
-    }
-
-    function formatNumber(num) {
-      if (!Number.isFinite(num)) return null;
-      return new Intl.NumberFormat("en-US", {
-        maximumFractionDigits: 6
-      }).format(num);
-    }
-
-    function evaluateExpression(rawLine) {
-      const trimmed = rawLine.trim();
-      if (!trimmed) return { kind: "empty" };
-
-      const expr = trimmed.replace(/(\d+(?:\.\d+)?)%/g, "($1/100)");
-
-      if (!/^[0-9+\-*/().\s]+$/.test(expr)) {
-        return { kind: "invalid" };
+      // 2. Logika Perhitungan
+      let expr = line.split('//')[0].trim();
+      if (!expr) {
+        resultsHTML += `<div class="result-item"></div>`;
+        return;
       }
 
-      let pos = 0;
-
-      function skipSpaces() {
-        while (pos < expr.length && /\s/.test(expr[pos])) pos++;
-      }
-
-      function hasRemainingOperand() {
-        let lookahead = pos;
-        while (lookahead < expr.length && /\s/.test(expr[lookahead])) lookahead++;
-        return lookahead < expr.length && /[0-9+\-*/(.]/.test(expr[lookahead]);
-      }
-
-      function parseExpression() {
-        let value = parseTerm();
-        while (true) {
-          skipSpaces();
-          const op = expr[pos];
-          if (op === "+" || op === "-") {
-            pos++;
-            if (!hasRemainingOperand()) {
-              pos = expr.length;
-              break;
-            }
-            const right = parseTerm();
-            value = op === "+" ? value + right : value - right;
-          } else {
-            break;
-          }
-        }
-        return value;
-      }
-
-      function parseTerm() {
-        let value = parseFactor();
-        while (true) {
-          skipSpaces();
-          const op = expr[pos];
-          if (op === "*" || op === "/") {
-            pos++;
-            if (!hasRemainingOperand()) {
-              pos = expr.length;
-              break;
-            }
-            const right = parseFactor();
-            if (op === "/") {
-              if (right === 0) return value;
-              value = value / right;
-            } else {
-              value = value * right;
-            }
-          } else {
-            break;
-          }
-        }
-        return value;
-      }
-
-      function parseFactor() {
-        skipSpaces();
-        const ch = expr[pos];
-
-        if (ch === "+") {
-          pos++;
-          if (!hasRemainingOperand()) return 0;
-          return parseFactor();
-        }
-        if (ch === "-") {
-          pos++;
-          if (!hasRemainingOperand()) return 0;
-          return -parseFactor();
-        }
-        if (ch === "(") {
-          pos++;
-          const value = parseExpression();
-          skipSpaces();
-          if (expr[pos] === ")") {
-            pos++;
-          }
-          return value;
-        }
-
-        const start = pos;
-        let hasDot = false;
-        while (pos < expr.length && (/[0-9]/.test(expr[pos]) || expr[pos] === ".")) {
-          if (expr[pos] === ".") {
-            if (hasDot) throw new Error("DoubleDot");
-            hasDot = true;
-          }
-          pos++;
-        }
-
-        if (start === pos) throw new Error("ExpectedNumber");
-        const numStr = expr.slice(start, pos);
-        if (numStr === ".") return 0;
-
-        const num = Number(numStr);
-        if (!Number.isFinite(num)) throw new Error("NonFinite");
-        return num;
+      if (expr.toLowerCase() === 'sum' || expr.toLowerCase() === 'total') {
+        resultsHTML += `<div class="result-item" onclick="copyText('${runningSum}')" title="Klik untuk salin">${formatNumber(runningSum)}</div>`;
+        runningSum = 0;
+        return;
       }
 
       try {
-        const result = parseExpression();
-        skipSpaces();
-        if (pos !== expr.length) {
-          return { kind: "error" };
+        let varName = null;
+        if (expr.includes('=')) {
+          const parts = expr.split('=');
+          varName = parts[0].trim();
+          expr = parts.slice(1).join('=').trim();
         }
-        if (!Number.isFinite(result)) {
-          return { kind: "error" };
-        }
-        return { kind: "value", value: result };
-      } catch {
-        return { kind: "error" };
-      }
-    }
 
-    function recalculate() {
-      const lines = editor.value.split("\n");
-      const frag = document.createDocumentFragment();
+        // Ganti nama variabel dengan nilainya
+        let evalExpr = expr.replace(/\b[a-zA-Z_][a-zA-Z0-9_]*\b/g, (match) => {
+          return variables.hasOwnProperty(match) ? variables[match] : match;
+        });
 
-      for (const line of lines) {
-        const div = document.createElement("div");
-        div.className = "line-result";
+        // Ganti simbol x jadi * dan % jadi /100
+        evalExpr = evalExpr.replace(/(\d+)%/g, '($1/100)');
 
-        const res = evaluateExpression(line);
-        if (res.kind === "value") {
-          div.textContent = formatNumber(res.value);
-        } else if (res.kind === "error") {
-          div.textContent = "Err";
-          div.classList.add("line-error");
+        if (/^[0-9+\-*/().\s]+$/.test(evalExpr)) {
+          const val = Function('"use strict";return (' + evalExpr + ')')();
+          if (typeof val === 'number' && !isNaN(val)) {
+            if (varName) variables[varName] = val;
+            runningSum += val;
+            grandTotal += val;
+            resultsHTML += `<div class="result-item" onclick="copyText('${val}')" title="Klik untuk salin">${formatNumber(val)}</div>`;
+          } else {
+            resultsHTML += `<div class="result-item"></div>`;
+          }
         } else {
-          div.textContent = "";
+          resultsHTML += `<div class="result-item"></div>`;
         }
-        frag.appendChild(div);
-      }
-
-      resultsEl.replaceChildren(frag);
-      updateGhostOverlay();
-    }
-
-    function clearAll() {
-      editor.value = "";
-      recalculate();
-      editor.focus();
-    }
-
-    function insert6000() {
-      const start = editor.selectionStart ?? editor.value.length;
-      const end = editor.selectionEnd ?? editor.value.length;
-      const before = editor.value.slice(0, start);
-      const after = editor.value.slice(end);
-
-      const needsPlus = /[0-9)%]$/.test(before.trimEnd()) && !/[+\-*/(]\s*$/.test(before);
-      const insertion = (needsPlus ? "+" : "") + "6000";
-
-      editor.value = before + insertion + after;
-      const newPos = start + insertion.length;
-      editor.focus();
-      editor.setSelectionRange(newPos, newPos);
-      recalculate();
-    }
-
-    function syncScroll() {
-      resultsEl.scrollTop = editor.scrollTop;
-      ghostOverlay.scrollTop = editor.scrollTop;
-      ghostOverlay.scrollLeft = editor.scrollLeft;
-    }
-
-    editor.addEventListener("scroll", syncScroll);
-    editor.addEventListener("input", recalculate);
-    editor.addEventListener("click", updateGhostOverlay);
-    editor.addEventListener("keyup", (e) => {
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
-        updateGhostOverlay();
+      } catch (e) {
+        resultsHTML += `<div class="result-item"></div>`;
       }
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        clearAll();
-      } else if (e.altKey && (e.key === "6" || e.code === "Digit6")) {
-        e.preventDefault();
-        insert6000();
-      } else if (
-        document.activeElement === editor &&
-        (e.key === "Enter" || e.key === "Tab") &&
-        !e.shiftKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !e.metaKey
-      ) {
-        if (acceptSuggestion()) {
-          e.preventDefault();
-        }
-      }
-    });
+    highlightLayer.innerHTML = highlightedHTML;
+    resultsCol.innerHTML = resultsHTML;
+    lineNumbers.innerHTML = lineNumsHTML;
+    grandTotalEl.textContent = formatNumber(grandTotal);
+    updateCaret();
+  }
 
-    recalculate();
-  </script>
+  function copyText(val) {
+    navigator.clipboard.writeText(val);
+  }
+
+  function clearAll() {
+    editor.value = '';
+    processEditor();
+    editor.focus();
+  }
+
+  editor.addEventListener('input', processEditor);
+  editor.addEventListener('click', updateCaret);
+  editor.addEventListener('keyup', updateCaret);
+  editor.addEventListener('scroll', () => {
+    highlightLayer.scrollLeft = editor.scrollLeft;
+    updateCaret();
+  });
+
+  // Jalankan saat pertama dibuka
+  processEditor();
+</script>
 </body>
 </html>
