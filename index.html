@@ -138,7 +138,7 @@
   .app-title {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-weight: 600;
     color: var(--text);
   }
@@ -159,7 +159,6 @@
     gap: 14px;
   }
 
-  /* Pemilih Tema Warna ala Monkeytype */
   .theme-dots {
     display: flex;
     align-items: center;
@@ -377,10 +376,10 @@
     </svg>
     <span>Calculator</span>
     <span class="hint-badge">Tab = 000</span>
+    <span class="hint-badge">Esc = Clear</span>
   </div>
 
   <div class="toolbar">
-    <!-- Pilihan Tema Warna ala Monkeytype -->
     <div class="theme-dots" title="Pilih Warna Tema">
       <div class="dot" data-theme="blue" style="background:#2563eb;" onclick="setAccent('blue')" title="Cobalt Blue"></div>
       <div class="dot" data-theme="serika" style="background:#e2b714;" onclick="setAccent('serika')" title="Serika Yellow"></div>
@@ -391,7 +390,7 @@
 
     <div class="actions">
       <button id="mode-btn" onclick="toggleMode()" title="Ganti Dark / Light Mode">🌙 Dark</button>
-      <button onclick="clearAll()">Clear</button>
+      <button onclick="clearAll()" title="Bersihkan semua (Esc)">Clear</button>
     </div>
   </div>
 </header>
@@ -444,7 +443,6 @@
     nord: '#06b6d4'
   };
 
-  // Pengaturan Mode (Light / Dark) & Accent Color
   function applyThemeSettings() {
     const savedMode = localStorage.getItem('calc_mode') || 'light';
     const savedAccent = localStorage.getItem('calc_accent') || 'blue';
@@ -458,7 +456,6 @@
       dot.classList.toggle('active', dot.dataset.theme === savedAccent);
     });
 
-    // Update warna ikon header & tab browser sesuai tema
     iconBg.setAttribute('fill', accentRawHex[savedAccent]);
     const hex = accentHex[savedAccent];
     favicon.href = `data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='${hex}'/%3E%3Crect x='14' y='12' width='36' height='12' rx='3' fill='%23ffffff'/%3E%3Ccircle cx='20' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='34' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='34' r='4' fill='%23ffffff' opacity='0.7'/%3E%3Ccircle cx='20' cy='46' r='4' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='46' r='4' fill='%23ffffff'/%3E%3Crect x='40' y='42' width='8' height='8' rx='2' fill='%23ffffff'/%3E%3C/svg%3E`;
@@ -634,6 +631,14 @@
     grandTotalEl.textContent = formatNumber(grandTotal);
     updateCaret();
   }
+
+  // Tangkap tombol Tab (isi 000) dan Escape (Clear All)
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      clearAll();
+    }
+  });
 
   editor.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') {
